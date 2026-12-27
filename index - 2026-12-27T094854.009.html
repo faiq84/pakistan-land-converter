@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakistan Land Area Converter</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+  label { display: block; margin-top: 16px; font-weight: 600; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; margin-top: 6px; }
+  table { width: 100%; margin-top: 24px; border-collapse: collapse; }
+  td { padding: 8px 0; border-bottom: 1px solid #ddd; }
+  td:last-child { text-align: right; }
+</style>
+</head>
+<body>
+<h1>Land Area Converter</h1>
+
+<label for="value">Area</label>
+<input id="value" type="number" min="0" step="any" value="5">
+
+<label for="unit">Unit</label>
+<select id="unit"></select>
+
+<label for="marla">Marla size (check your property documents)</label>
+<select id="marla">
+  <option value="225">225 sq ft</option>
+  <option value="250">250 sq ft</option>
+  <option value="272.25">272.25 sq ft</option>
+</select>
+
+<table id="results"></table>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Size of each unit in square feet
+function units(marla) {
+  return {
+    "Marla": marla,
+    "Kanal (20 marla)": marla * 20,
+    "Square feet": 1,
+    "Square yards (gaz)": 9,
+    "Square metres": 10.7639104
+  };
+}
+
+Object.keys(units(225)).forEach(name => $("unit").add(new Option(name, name)));
+
+function update() {
+  const u = units(Number($("marla").value));
+  const value = Number($("value").value);
+  $("results").innerHTML = "";
+  if ($("value").value === "" || value < 0) return;
+  const sqft = value * u[$("unit").value];
+  for (const [name, size] of Object.entries(u)) {
+    const row = $("results").insertRow();
+    row.insertCell().textContent = name;
+    row.insertCell().textContent = (sqft / size).toLocaleString("en", { maximumFractionDigits: 3 });
+  }
+}
+
+["value", "unit", "marla"].forEach(id => $(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>
